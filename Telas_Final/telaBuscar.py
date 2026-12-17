@@ -23,23 +23,26 @@ class TelaBuscar(TelaBuscaUi):
 
         mainWindow.show()
 
+        cards = [self.frame, self.frame_2]
         nomes = [self.label_5, self.label_12]
+        precos = [self.label_9, self.label_13]
         botoes = [self.BotaoAddCesta, self.BotaoAddCesta_2]
 
         _translate = QtCore.QCoreApplication.translate
         
         self.label_7.setText(_translate("MainWindow", f"<html><head/><body><p><span style=\" font-size:10pt; font-weight:600; color:#004b3f;\">Resultados da busca por: </span><span style=\" font-size:10pt; color:#004b3f;\">{string}</span></p></body></html>"))
 
-        cont = 0
-        tamanho = len(encontrados)
-        for nome in nomes:
-            if(cont < tamanho):
-                string_aux = encontrados[cont].nome
-                botoes[cont].clicked.connect(partial(self.add_cesta, self.encontrados[cont]))
+        # Preenche os cards com os medicamentos encontrados (nome e preço reais)
+        # e esconde os cards que sobrarem.
+        for cont, card in enumerate(cards):
+            if cont < len(encontrados):
+                medicamento = encontrados[cont]
+                nomes[cont].setText(_translate("MainWindow", f"<html><head/><body><p><span style=\" font-weight:600;\">{medicamento.nome}</span></p></body></html>"))
+                precos[cont].setText(_translate("MainWindow", f"<html><head/><body><p><span style=\" font-weight:600;\">R$ {medicamento.preco:.2f}</span></p></body></html>"))
+                botoes[cont].clicked.connect(partial(self.add_cesta, medicamento))
+                card.show()
             else:
-                string_aux = string
-            nome.setText(_translate("MainWindow", f"<html><head/><body><p><span style=\" font-weight:600;\">{string_aux}</span></p></body></html>"))
-            cont += 1
+                card.hide()
 
         self.botaoBuscar.clicked.connect(self.fechar)
 

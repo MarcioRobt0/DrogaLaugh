@@ -1,6 +1,9 @@
 import socket
 import threading
-from variaveis import *
+try:
+    from .variaveis import *   # executado como módulo (python -m chat.server) ou nos testes
+except ImportError:
+    from variaveis import *    # executado direto (cd chat && python3 server.py)
 """
 Importações:
 

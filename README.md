@@ -1,15 +1,39 @@
 # 💊 DrogaLaugh - Sistema de Autoatendimento em Farmácias
 
-![Status](https://img.shields.io/badge/Status-Em_Desenvolvimento-yellow)
+![Status](https://img.shields.io/badge/Status-Concluído-brightgreen)
 ![Licença](https://img.shields.io/badge/License-CC%20BY--NC%204.0-blue)
-![Tecnologias](https://img.shields.io/badge/Tecnologias-Python%20%7C%20PostgreSQL%20%7C%20Docker%20%7C%20Docker%20Compose%20%7C%20PyQT5-green)
+![Tecnologias](https://img.shields.io/badge/Tecnologias-Python%20%7C%20PyQt5%20%7C%20PostgreSQL%20%7C%20Docker%20%7C%20Sockets-green)
 
 ---
 
 ## 📄 Descrição
 DrogaLaugh é um sistema de autoatendimento desenvolvido com o objetivo de **reduzir a superlotação**, **eliminar longas filas** e **otimizar o gerenciamento de estoque em farmácias**. Focado na experiência do cliente, o sistema permite que os usuários busquem, reservem medicamentos e se comuniquem diretamente com atendentes por meio de um **chat online**.
 
-Embora inspirado em um cenário real, DrogaLaugh é uma aplicação **acadêmica**, criada para ilustrar como soluções tecnológicas podem resolver problemas comuns enfrentados por farmácias. 
+Embora inspirado em um cenário real, DrogaLaugh é uma aplicação **acadêmica**, desenvolvida em equipe na disciplina de Programação Orientada a Objetos II (UFPI), para ilustrar como soluções tecnológicas podem resolver problemas comuns enfrentados por farmácias.
+
+---
+
+## 🖼️ Telas
+
+<p align="center">
+  <img src="docs/screenshots/01-principal.png" width="49%" alt="Tela principal" />
+  <img src="docs/screenshots/02-produtos.png" width="49%" alt="Lista de produtos" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/05-gerenciar.png" width="62%" alt="Gerenciamento de estoque" />
+  <img src="docs/screenshots/06-chat-cliente.png" width="30%" alt="Chat do cliente" />
+</p>
+
+*Tela principal, lista de produtos, gerenciamento de estoque e chat cliente–atendente (com dados de exemplo).*
+
+---
+
+## 🙋 Minha contribuição
+
+Este repositório é um fork do [repositório original da equipe](https://github.com/Malujoro/POO_II-Trabalho_Final). Minha parte no projeto:
+
+- **Telas principais** em PyQt5: busca de medicamentos, lista de produtos e cesta de reserva.
+- **Chat cliente–atendente** com sockets TCP: servidor com threads e janelas do cliente e do funcionário.
 
 ---
 
@@ -42,6 +66,9 @@ Este projeto foi desenvolvido utilizando uma combinação de tecnologias moderna
 | 🐋 **Docker**         | Ferramenta de contêinerização para padronizar e simplificar a execução.  |
 | 📦 **Docker Compose** | Gerenciador de múltiplos contêineres para uma configuração simplificada. |
 | 🖥️ **PyQt5**          | Biblioteca para desenvolvimento de interfaces gráficas de usuário (GUIs) em Python. |
+| 🐘 **PostgreSQL**     | Banco de dados relacional (medicamentos, reservas e itens de reserva).  |
+| 🔌 **Sockets TCP**    | Comunicação em tempo real do chat entre cliente e atendente.             |
+| 🧪 **pytest**         | Testes unitários do banco, das entidades e do chat.                     |
 
 ---
 
@@ -63,40 +90,49 @@ Este projeto foi desenvolvido utilizando uma combinação de tecnologias moderna
 ## 🛠️ Instalação e configuração
 ### Pré-requisitos
 * Python 3.12 ou superior
-* Docker e Docker Compose instalados
-* PostgreSQL instalado
-* Acesso à internet para clonar o repositório e instalar dependências
+* Docker e Docker Compose (para o PostgreSQL)
 
 ### Passos para configurar
 1. Clone o repositório:
 ```bash
-git clone https://github.com/Malujoro/POO_II-Trabalho_Final.git
-cd POO_II-Trabalho_Final
+git clone https://github.com/MarcioRobt0/DrogaLaugh.git
+cd DrogaLaugh
 ```
-2. Crie o ambiente virtual e instale as dependencias:
+2. Suba o banco de dados (PostgreSQL na porta 5410 e pgAdmin na porta 5050):
 ```bash
-python -m venv drogaLaugh
-source drogaLaugh/bin/activate
+docker compose up -d
+```
+3. Crie o ambiente virtual e instale as dependências:
+```bash
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 ```
-3. Construa e instale o pacote `postgresdb` localmente:
- * Acesse o diretório do pacote:
+4. Instale o pacote `postgresdb` (funções básicas de acesso ao banco), já empacotado em `postgres_package/dist`:
 ```bash
-cd postgres_package
+pip install --no-deps postgres_package/dist/postgresdb-0.1.0-py3-none-any.whl
 ```
- * Construa o pacote:
+> Para reconstruir o pacote: `cd postgres_package && poetry build`.
+
+### Executando
+As tabelas são criadas automaticamente na primeira conexão. Use um terminal para cada comando, a partir da raiz do projeto:
+
 ```bash
-poetry build
+# 1. Servidor do chat
+cd chat && python3 server.py
+
+# 2. Janela do atendente (funcionário)
+python3 -m chat.funcionario
+
+# 3. Aplicação do cliente
+cd Telas_Final && python3 telaPrincipal.py
 ```
- * Instale o pacote gerado (com funções básicas do banco de dados):
+
+Por padrão o chat usa a própria máquina (`127.0.0.1:7001`). Para rodar em rede, defina o IP do servidor antes de abrir as janelas: `export CHAT_HOST=192.168.0.10`.
+
+### Testes
 ```bash
-pip install dist/postgresdb-0.1.0-py3-none-any.whl --force-reinstall
-```
-4. execute os arquivos:
-```bash
-python3 telaPrincipal.py
-python3 server.py
-python3 funcionario.py
+pytest
 ```
 
 ---
